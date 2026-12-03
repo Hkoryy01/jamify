@@ -37,7 +37,7 @@ object Providers {
     suspend fun suggestions(q:String):List<Suggestion> = withContext(Dispatchers.IO) {
         val clean=q.trim();if(clean.length !in 2..100||clean.startsWith("http",true))return@withContext emptyList()
         suggestionLock.lock()
-        try { val k=norm(clean);val now=System.currentTimeMillis();suggestionCache[k]?.takeIf{now-it.first<300000}?.let{return@withContext it.second};if(now-lastCatalog<3000)return@withContext emptyList();lastCatalog=now
+        try { val k=norm(clean);val now=System.currentTimeMillis();suggestionCache[k]?.takeIf{now-it.first<300000}?.let{return@withContext it.second};val wait=(3000-(now-lastCatalog)).coerceAtLeast(0L);if(wait>0)kotlinx.coroutines.delay(wait);lastCatalog=System.currentTimeMillis()
             val d=JSONObject(get("https://itunes.apple.com/search?country=IN&media=music&entity=song&limit=12&term=${enc(clean)}")).getJSONArray("results")
             val rows=(0 until d.length()).mapNotNull{i->val t=d.getJSONObject(i);val name=t.optString("trackName");val artist=t.optString("artistName");if(name.isBlank()||artist.isBlank())null else Suggestion("$name — $artist","$name $artist")}.distinctBy{norm(it.label)}.take(7)
             suggestionCache[k]=now to rows;rows
