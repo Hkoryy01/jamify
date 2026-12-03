@@ -1,0 +1,2 @@
+# Privacy
+EchoFlow does not require an account or operate its own analytics service. Favorites and recent selections are stored on your device; use Settings to clear them. Search queries, network identifiers and playback requests are sent to the selected third-party providers, which have their own privacy policies. YouTube embeds may use cookies and show advertising. API keys are session-only; do not enter unrestricted keys. No media is downloaded or cached by the service worker. The offline cache contains application assets only.
