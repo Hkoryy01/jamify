@@ -1,9 +1,17 @@
 # Jamify (EchoFlow Music)
 
-An independent, no-account Android and web music discovery MVP. Streams authorized audio directly from providers and plays YouTube in its visible official embedded player. Android APK and web deployment require successful CI and configuration. No media is hosted in this repository.
+An independent Android and web music discovery MVP. Streams authorized audio from Audius and radio, and uses a visible official YouTube embedded player. No media is hosted here.
 
-## Development
-Open `android/` in Android Studio using Java 17, SDK 35 and Gradle 8.9. Run `gradle -p android assembleDebug`. Serve `web/` with `python3 -m http.server 8080 --directory web`. YouTube title search requires a restricted API key; direct video links do not. Provider availability and background playback depend on the source and device.
+## Run
+- Android: Java 17, SDK 35, Gradle 8.9. Run `gradle -p android assembleDebug`.
+- Web: `python3 -m http.server 8080 --directory web`.
+- YouTube title search requires a restricted API key; direct video links do not. Keys remain in session. Never commit an unrestricted key.
 
-## Publishing
-Use GitHub Actions to build the debug APK. Enable Settings > Pages > GitHub Actions for website hosting. Debug builds are for testing only.
+## Deployment
+Use GitHub Actions for the debug APK and Settings > Pages > GitHub Actions for the web. Debug builds are for testing only.
+
+## Limitations
+No guarantee of catalog or streaming availability. YouTube foreground playback only, with provider ads and restrictions intact. Browser background behavior varies. Android sleep timer is activity-scoped. Advanced lyrics, playlists, equalizer and recommendations are pending. Native compilation and device tests must be verified separately. Web uses lightweight JS rather than React.
+
+## Architecture
+Search providers → audio player (Media3 or Web Media Session) or visible YouTube embed → local favorites/history.
