@@ -29,23 +29,27 @@ import org.json.JSONArray
 
 class MainActivity: ComponentActivity() {
     private var controller by mutableStateOf<MediaController?>(null)
+    private var sharedQuery by mutableStateOf("")
+    private fun acceptShare(i:Intent?){if(i?.action==Intent.ACTION_SEND){val text=i.getStringExtra(Intent.EXTRA_TEXT).orEmpty();val url=Regex("https?://[^\\s]+").findAll(text).map{it.value.trimEnd(')',',','.')}.firstOrNull{Providers.youtubeLink(it)!=null};if(url!=null)sharedQuery=url}}
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);acceptShare(intent)}
     private var future:ListenableFuture<MediaController>?=null
     private val prefs by lazy { getSharedPreferences("echo",MODE_PRIVATE) }
     private fun load(key:String)=runCatching{val a=JSONArray(prefs.getString(key,"[]"));(0 until a.length()).map{Track.fromJson(a.getJSONObject(it))}}.getOrDefault(emptyList())
     private fun persist(key:String,tracks:List<Track>){prefs.edit().putString(key,JSONArray(tracks.map{it.json()}).toString()).apply()}
     override fun onStart(){super.onStart();val f=MediaController.Builder(this,SessionToken(this,ComponentName(this,PlaybackService::class.java))).buildAsync();future=f;f.addListener({if(future===f)controller=runCatching{f.get()}.getOrNull()},ContextCompat.getMainExecutor(this))}
     override fun onStop(){future?.let{MediaController.releaseFuture(it)};future=null;controller=null;super.onStop()}
-    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xFFBEA3FF),background=Color(0xFF0B0911),surface=Color(0xFF181222))){Screen()}}}
+    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);acceptShare(intent);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xFFBEA3FF),background=Color(0xFF0B0911),surface=Color(0xFF181222))){Screen()}}}
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Screen(){
-        val scope=rememberCoroutineScope();var query by remember{mutableStateOf("")};var key by remember{mutableStateOf("")};var view by remember{mutableStateOf("Home")};var status by remember{mutableStateOf("Finding music…")};var results by remember{mutableStateOf(emptyList<Track>())};var saved by remember{mutableStateOf(load("saved"))};var history by remember{mutableStateOf(load("history"))};var generation by remember{mutableIntStateOf(0)};var title by remember{mutableStateOf("")};var playing by remember{mutableStateOf(false)};var progress by remember{mutableFloatStateOf(0f)};var duration by remember{mutableLongStateOf(0L)};var sleep by remember{mutableIntStateOf(0)};val c=controller
+        val scope=rememberCoroutineScope();var query by remember{mutableStateOf("")};var key by remember{mutableStateOf("")};var worker by remember{mutableStateOf("")};var token by remember{mutableStateOf("")};var view by remember{mutableStateOf("Home")};var status by remember{mutableStateOf("Finding music…")};var results by remember{mutableStateOf(emptyList<Track>())};var saved by remember{mutableStateOf(load("saved"))};var history by remember{mutableStateOf(load("history"))};var generation by remember{mutableIntStateOf(0)};var title by remember{mutableStateOf("")};var playing by remember{mutableStateOf(false)};var progress by remember{mutableFloatStateOf(0f)};var duration by remember{mutableLongStateOf(0L)};var sleep by remember{mutableIntStateOf(0)};val c=controller
         var suggestions by remember{mutableStateOf(emptyList<Providers.Suggestion>())};var submitted by remember{mutableStateOf("")};var showSuggestions by remember{mutableStateOf(false)}
         LaunchedEffect(query,showSuggestions){suggestions=emptyList();if(showSuggestions&&query.trim().length>=2){val input=query.trim();val local=(saved+history+results).filter{(it.title+" "+it.artist).contains(input,true)}.map{Providers.Suggestion(it.title+" — "+it.artist,it.title+" "+it.artist)}.distinctBy{it.label}.take(7);suggestions=local;delay(950);try{val rows=Providers.suggestions(input);if(query.trim()==input&&showSuggestions)suggestions=(rows+local).distinctBy{it.label}.take(7)}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){}}}
-        fun refresh(q:String){showSuggestions=false;submitted=q;val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
+        fun refresh(q:String){showSuggestions=false;submitted=q;val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key,worker,token);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
         fun favorite(t:Track){saved=if(saved.any{it.id==t.id})saved.filter{it.id!=t.id}else listOf(t)+saved;persist("saved",saved)}
         fun item(t:Track)=MediaItem.Builder().setMediaId(t.id).setUri(t.url).setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).apply{if(t.art.startsWith("https://"))setArtworkUri(Uri.parse(t.art))}.build()).build()
         fun play(t:Track,list:List<Track>){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history);if(t.source=="youtube"){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&it.source!="youtube"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
-        LaunchedEffect(Unit){refresh("")}
+        LaunchedEffect(Unit){if(sharedQuery.isBlank())refresh("")}
+        LaunchedEffect(sharedQuery){if(sharedQuery.isNotBlank()){query=sharedQuery;refresh(sharedQuery);sharedQuery=""}}
         DisposableEffect(c){val listener=object:Player.Listener{override fun onIsPlayingChanged(isPlaying:Boolean){playing=isPlaying};override fun onMediaMetadataChanged(mediaMetadata:MediaMetadata){title=mediaMetadata.title?.toString().orEmpty()};override fun onPlayerError(error:PlaybackException){status="Stream unavailable: ${error.errorCodeName}"}};c?.addListener(listener);playing=c?.isPlaying==true;title=c?.mediaMetadata?.title?.toString().orEmpty();onDispose{c?.removeListener(listener)}}
         LaunchedEffect(c){while(true){duration=(c?.duration?:0L).coerceAtLeast(0L);progress=if(duration>0)(c?.currentPosition?:0L).toFloat()/duration else 0f;delay(500)}}
         LaunchedEffect(sleep){if(sleep>0){delay(sleep*60000L);controller?.pause();sleep=0;status="Sleep timer ended"}}
@@ -73,6 +77,9 @@ class MainActivity: ComponentActivity() {
                 Spacer(Modifier.height(14.dp))
                 if(view=="Settings"){
                     OutlinedTextField(key,{key=it},label={Text("Optional YouTube API key")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    OutlinedTextField(worker,{worker=it},label={Text("Private web search HTTPS URL")},singleLine=true)
+                    OutlinedTextField(token,{token=it},label={Text("Search access token")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    Text("Web discovery by Brave Search when configured. A private search service is required.")
                     Text("Key lives in this session. YouTube videos play in the visible in-app player. Audio background playback uses Media3.")
                     Row{listOf(0,15,30,60).forEach{m->TextButton(onClick={sleep=m}){Text(if(m==0)"Off" else "$m min")}}}
                     Text("Sleep timer: ${if(sleep==0)"Off" else "$sleep min"} (while screen activity is retained)")
@@ -88,7 +95,10 @@ class MainActivity: ComponentActivity() {
                     }
                     if(query.isNotBlank()&&!query.startsWith("http",true))TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Providers.googleMusicUrl(query))) }.onFailure{status="No browser available"}}){Text("Find more videos on Google ↗")}
                     Text(status,Modifier.padding(vertical=12.dp))
-                    if(submitted.isNotBlank()&&key.isBlank()&&Providers.youtubeLink(submitted)==null)Text("YouTube catalog search requires an API key in Settings; you can also paste a video link.",style=MaterialTheme.typography.bodySmall)
+                    if(submitted.isNotBlank()&&results.none{it.source=="youtube"}&&Providers.youtubeLink(submitted)==null){
+                        Text("Popular song missing? Connect YouTube search or search YouTube and share the video to Jamify.",style=MaterialTheme.typography.bodySmall)
+                        Row{TextButton(onClick={view="Settings"}){Text("Connect search")};TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results").buildUpon().appendQueryParameter("search_query",submitted+" official song").build()))}}){Text("Search YouTube ↗")}}
+                    }
                     val list=if(view=="Library")(saved+history).distinctBy{it.id}else results
                     LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(list,key={it.id}){t->

@@ -22,3 +22,6 @@ Search providers → audio player (Media3 or Web Media Session) or visible YouTu
 - Use the explicit Google video search link without an API key. Copy a YouTube video URL back into the app to play it with the official player.
 - Optional website Google Programmable Search: create a search engine at https://programmablesearchengine.google.com/ for relevant music/video domains, enable autocomplete in its control panel, then enter the public engine ID in Settings. This is site-specific Google search, not the entire Google web autocomplete feed. Android uses the browser Google discovery link.
 - For direct YouTube catalog results inside the app, configure a restricted YouTube Data API key.
+
+## Search coverage update (0.1.3)
+YouTube search now targets India, syndicated/embeddable videos, and retries without the music category when no result exists. Optional private web-search service in `search-worker/` uses official YouTube or Brave web search to return video IDs for official in-app playback. Deployment and keys are required; no provider keys are included. Android accepts shared YouTube links. Without a configured search provider, commercial music discovery is still limited; use the explicit Google/YouTube discovery links. Brave Search credits are subject to the provider's conditions. No full catalog or playback guarantee.

@@ -1,3 +1,5 @@
 # Privacy
 EchoFlow does not require an account or operate its own analytics service. Favorites and recent selections are stored on your device; use Settings to clear them. Search queries, network identifiers and playback requests are sent to the selected third-party providers, which have their own privacy policies. YouTube embeds may use cookies and show advertising. API keys are session-only; do not enter unrestricted keys. No media is downloaded or cached by the service worker. The offline cache contains application assets only.
 Typing in the search box may send partial search terms to Apple's iTunes Search API for song/artist suggestions. Optional Google search sends queries to Google. No Apple audio previews or artwork are used for suggestions. The public Google engine ID is stored locally if configured.
+
+Optional private search service receives submitted queries and a private access token; it forwards queries to configured YouTube or Brave Search APIs. Provider keys stay on the service. No media is proxied. Web configuration is session-only. Android can receive YouTube URLs explicitly shared by the user.
