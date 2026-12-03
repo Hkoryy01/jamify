@@ -39,7 +39,9 @@ class MainActivity: ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Screen(){
         val scope=rememberCoroutineScope();var query by remember{mutableStateOf("")};var key by remember{mutableStateOf("")};var view by remember{mutableStateOf("Home")};var status by remember{mutableStateOf("Finding music…")};var results by remember{mutableStateOf(emptyList<Track>())};var saved by remember{mutableStateOf(load("saved"))};var history by remember{mutableStateOf(load("history"))};var generation by remember{mutableIntStateOf(0)};var title by remember{mutableStateOf("")};var playing by remember{mutableStateOf(false)};var progress by remember{mutableFloatStateOf(0f)};var duration by remember{mutableLongStateOf(0L)};var sleep by remember{mutableIntStateOf(0)};val c=controller
-        fun refresh(q:String){val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
+        var suggestions by remember{mutableStateOf(emptyList<Providers.Suggestion>())};var submitted by remember{mutableStateOf("")};var showSuggestions by remember{mutableStateOf(false)}
+        LaunchedEffect(query,showSuggestions){suggestions=emptyList();if(showSuggestions&&query.trim().length>=2){val input=query.trim();delay(950);try{val rows=Providers.suggestions(input);if(query.trim()==input&&showSuggestions)suggestions=rows}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){}}}
+        fun refresh(q:String){showSuggestions=false;submitted=q;val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
         fun favorite(t:Track){saved=if(saved.any{it.id==t.id})saved.filter{it.id!=t.id}else listOf(t)+saved;persist("saved",saved)}
         fun item(t:Track)=MediaItem.Builder().setMediaId(t.id).setUri(t.url).setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).apply{if(t.art.startsWith("https://"))setArtworkUri(Uri.parse(t.art))}.build()).build()
         fun play(t:Track,list:List<Track>){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history);if(t.source=="youtube"){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&it.source!="youtube"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
@@ -77,10 +79,16 @@ class MainActivity: ComponentActivity() {
                     Button(onClick={saved=emptyList();history=emptyList();persist("saved",saved);persist("history",history)}){Text("Clear library")}
                 }else{
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        OutlinedTextField(query,{query=it},modifier=Modifier.weight(1f),label={Text("Song, artist or YouTube URL")},singleLine=true)
+                        OutlinedTextField(query,{query=it;showSuggestions=true},modifier=Modifier.weight(1f),label={Text("Song, artist or YouTube URL")},singleLine=true)
                         Button(onClick={refresh(query.trim())}){Text("Search")}
                     }
+                    if(showSuggestions&&suggestions.isNotEmpty()){
+                        Text("Music suggestions",style=MaterialTheme.typography.labelMedium)
+                        LazyColumn(Modifier.heightIn(max=160.dp)){items(suggestions,key={it.label}){s->TextButton(onClick={query=s.query;refresh(s.query)}){Text(s.label)}}}
+                    }
+                    if(query.isNotBlank()&&!query.startsWith("http",true))TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Providers.googleMusicUrl(query))) }.onFailure{status="No browser available"}}){Text("Find more videos on Google ↗")}
                     Text(status,Modifier.padding(vertical=12.dp))
+                    if(submitted.isNotBlank()&&key.isBlank()&&Providers.youtubeLink(submitted)==null)Text("YouTube catalog search requires an API key in Settings; you can also paste a video link.",style=MaterialTheme.typography.bodySmall)
                     val list=if(view=="Library")(saved+history).distinctBy{it.id}else results
                     LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(list,key={it.id}){t->

@@ -15,3 +15,10 @@ No guarantee of catalog or streaming availability. YouTube foreground playback o
 
 ## Architecture
 Search providers → audio player (Media3 or Web Media Session) or visible YouTube embed → local favorites/history.
+
+## Search upgrade (0.1.2)
+- Type a song or artist to see matching song/artist metadata from the iTunes Search API (India storefront). Suggestions are not Google popularity rankings and are not playable audio. Web also suggests matches from existing local library/results. Requests are debounced, rate limited and cached in memory.
+- Ranked results prioritize exact title, artist, word coverage and near-spelling matches; radio is lower for song queries. Actual provider matching still limits results.
+- Use the explicit Google video search link without an API key. Copy a YouTube video URL back into the app to play it with the official player.
+- Optional website Google Programmable Search: create a search engine at https://programmablesearchengine.google.com/ for relevant music/video domains, enable autocomplete in its control panel, then enter the public engine ID in Settings. This is site-specific Google search, not the entire Google web autocomplete feed. Android uses the browser Google discovery link.
+- For direct YouTube catalog results inside the app, configure a restricted YouTube Data API key.
