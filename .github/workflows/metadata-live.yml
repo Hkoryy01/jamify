@@ -1,0 +1,24 @@
+name: Live YouTube metadata check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/metadata-live.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public oEmbed and browser CORS
+        run: |
+          curl --fail --silent --show-error --max-time 20 --get 'https://www.youtube.com/oembed' --data-urlencode 'url=https://www.youtube.com/watch?v=M7lc1UVf-VE' --data-urlencode 'format=json' -H 'Origin: https://hkoryy01.github.io' -D /tmp/oembed.headers -o /tmp/oembed.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/oembed.json'))
+          assert d.get('type')=='video' and d.get('title') and d.get('author_name')
+          print('LIVE_OEMBED_METADATA_OK',d['title'],d['author_name'])
+          h=open('/tmp/oembed.headers').read().lower()
+          print('CORS_HEADER',next((x for x in h.splitlines() if x.startswith('access-control-allow-origin:')),'absent'))
+          print('No audio or video was requested or played.')
+          PY
