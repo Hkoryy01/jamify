@@ -41,3 +41,6 @@ Known video links attempt public oEmbed metadata (browser CORS can prevent it; o
 
 ## Authorized audio expansion
 Web now offers on-demand Internet Archive open-license item search with a second file/license check, plus an optional Jamendo adapter using your own client ID for noncommercial use. No media tags are removed, no stream extraction or bypass. No guarantee that popular commercial recordings exist in these catalogs.
+
+## v0.3.0 native music library
+Retro/Symphony-inspired optional local audio library via Android system document picker, persisted read grants and native tag reading. Liked/recent/device/playlist views, named playlists, track removal and audio-only filtering. Native Openverse music search adds declared open-license audio and attribution. Web supports multiple local files in memory and audio-only filtering. Online commercial coverage is still limited; no extraction. No third-party app code copied.

@@ -20,3 +20,5 @@ Openverse: keyless web audio search, music category, recognized CC BY/BY-SA/CC0/
 Apple iTunes Search: text catalog identity and store links only, not playable. MusicBrainz recording URL relationships: on-demand official YouTube/Spotify/SoundCloud link candidates, not verified playability. Audius link resolver uses official API; unsupported links retain external fallback.
 
 Internet Archive: now also keyless on-demand item search. Items are not playable until original audio file and declared license checks succeed. Jamendo: optional noncommercial web adapter with user client ID, documented stream field only, conservative accepted CC licenses, no download feature. Rights claims are not independently verified.
+
+Android Openverse: open music search with conservative license and HTTPS checks; actual availability subject to original host. Local Android music: user-selected content URI, no mandatory account or API key.

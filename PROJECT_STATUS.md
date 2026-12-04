@@ -15,3 +15,6 @@ Native catalog parity: Apple song text identification in Android, external offic
 Reviewed srcecde/python-youtube-api README/search source; added original implementation of metadata and player diagnostics. Prior 50-query benchmark finished: 64% top1, 90% top5, 8% matching playback candidates, 16 failed requests; playback success unmeasured. New tests and deployment pending at commit. Optional Worker not deployed. Native keyless metadata added; batch filtering is web only.
 
 Authorized audio expansion: web Archive search and Jamendo adapter added, validation tests included. Jamendo live search requires user client ID; Android parity and physical playback not verified. No paid service activated.
+
+## v0.3.0
+Reviewed GitHub android-music-player topic, Spotube plugin architecture, Musify and Retro/Symphony local playback. Backup branch pre-native-library. Native open audio adapter and local library/playlists implemented. Android build and device verification pending; web local files are session-only. No unrestricted commercial streaming.

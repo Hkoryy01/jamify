@@ -15,3 +15,5 @@ Android now also queries the iTunes catalog for submitted search text. Catalog m
 Pasted YouTube video IDs may be sent to public oEmbed, and configured YouTube Data API for metadata checks. Optional private search service may forward only a validated video ID to oEmbed. No returned HTML is injected. On-demand catalog linked-player lookup may query MusicBrainz with song and artist.
 
 Explicit open music searches send search terms to Internet Archive; optional Jamendo search sends query and user-supplied client ID to Jamendo. The ID is stored only for the browser session. No metadata is stripped and audio is not cached.
+
+Android local audio is optional, selected via system document picker. Read grants, URI and tag metadata persist on device; files are not uploaded. Native Openverse search sends submitted text; credits and license remain visible. Browser local files are temporary object URLs, never uploaded by this feature.

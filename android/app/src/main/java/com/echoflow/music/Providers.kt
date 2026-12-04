@@ -11,9 +11,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-data class Track(val id:String,val title:String,val artist:String,val source:String,val url:String,val art:String="",val live:Boolean=false) {
-    fun json()=JSONObject().put("id",id).put("title",title).put("artist",artist).put("source",source).put("url",url).put("art",art).put("live",live)
-    companion object { fun fromJson(j:JSONObject)=Track(j.getString("id"),j.getString("title"),j.getString("artist"),j.getString("source"),j.getString("url"),j.optString("art"),j.optBoolean("live")) }
+data class Track(val id:String,val title:String,val artist:String,val source:String,val url:String,val art:String="",val live:Boolean=false,val original:String="",val license:String="",val attribution:String="") {
+    fun json()=JSONObject().put("id",id).put("title",title).put("artist",artist).put("source",source).put("url",url).put("art",art).put("live",live).put("original",original).put("license",license).put("attribution",attribution)
+    companion object { fun fromJson(j:JSONObject)=Track(j.getString("id"),j.getString("title"),j.getString("artist"),j.getString("source"),j.getString("url"),j.optString("art"),j.optBoolean("live"),j.optString("original"),j.optString("license"),j.optString("attribution")) }
 }
 object Providers {
     private const val api="https://api.audius.co/v1"
@@ -35,8 +35,33 @@ object Providers {
         }.getOrDefault(t)
     }
     private fun youtube(q:String,key:String,category:Boolean=true):List<Track>{val d=JSONObject(get("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&regionCode=IN&maxResults=25&q=${enc(q)}&key=${enc(key)}${if(category)"&videoCategoryId=10" else ""}"));return array(d.getJSONArray("items")){t->val id=t.optJSONObject("id")?.optString("videoId")?:"";val s=t.optJSONObject("snippet");if(!Regex("[A-Za-z0-9_-]{11}").matches(id)||s==null)null else Track("yt:$id",s.optString("title"),s.optString("channelTitle"),"youtube","https://www.youtube.com/watch?v=$id",s.optJSONObject("thumbnails")?.optJSONObject("medium")?.optString("url")?:"")}}
-    suspend fun search(q:String,key:String,worker:String="",token:String=""):Pair<List<Track>,List<String>> = withContext(Dispatchers.IO){ youtubeLink(q)?.let{return@withContext listOf(youtubeMetadata(it)) to emptyList()};universalLink(q)?.let{return@withContext listOf(it) to emptyList()};if(q.startsWith("http",true))return@withContext emptyList<Track>() to listOf("Unsupported link. Use YouTube, Spotify, SoundCloud or authorized HTTPS audio.");coroutineScope {val jobs= mutableListOf("Audius" to async {runCatching{audius(q)}},"Radio" to async {runCatching{radio(q)}});if(q.isNotBlank()&&!Regex("\\b(radio|fm|station)\\b",RegexOption.IGNORE_CASE).containsMatchIn(q))jobs.add("Song catalog" to async {runCatching{catalog(q)}});if(q.isNotBlank()&&key.isNotBlank())jobs.add("YouTube" to async {runCatching{youtube(q,key).ifEmpty{youtube(q+" official song",key,false)}}});val tracks= mutableListOf<Track>();val errors= mutableListOf<String>();for((name,job) in jobs){job.await().onSuccess{tracks.addAll(it)}.onFailure{errors.add("$name unavailable")}};if(q.isNotBlank()&&worker.isNotBlank()&&token.isNotBlank()){runCatching{webSearch(q,worker,token)}.onSuccess{tracks.addAll(0,it)}.onFailure{errors.add("Web search unavailable — check URL and token")}};rank(tracks.filter{q.isBlank()||it.source!="radio"||Regex("\\b(radio|fm|station)\\b",RegexOption.IGNORE_CASE).containsMatchIn(q)},q) to errors} }
+    suspend fun search(q:String,key:String,worker:String="",token:String=""):Pair<List<Track>,List<String>> = withContext(Dispatchers.IO){ youtubeLink(q)?.let{return@withContext listOf(youtubeMetadata(it)) to emptyList()};universalLink(q)?.let{return@withContext listOf(it) to emptyList()};if(q.startsWith("http",true))return@withContext emptyList<Track>() to listOf("Unsupported link. Use YouTube, Spotify, SoundCloud or authorized HTTPS audio.");coroutineScope {val jobs= mutableListOf("Audius" to async {runCatching{audius(q)}},"Radio" to async {runCatching{radio(q)}});if(q.isNotBlank()&&!Regex("\\b(radio|fm|station)\\b",RegexOption.IGNORE_CASE).containsMatchIn(q))jobs.add("Song catalog" to async {runCatching{catalog(q)}});if(q.isNotBlank()&&!Regex("\\b(radio|fm|station)\\b",RegexOption.IGNORE_CASE).containsMatchIn(q))jobs.add("Open music" to async {runCatching{openMusic(q)}});if(q.isNotBlank()&&key.isNotBlank())jobs.add("YouTube" to async {runCatching{youtube(q,key).ifEmpty{youtube(q+" official song",key,false)}}});val tracks= mutableListOf<Track>();val errors= mutableListOf<String>();for((name,job) in jobs){job.await().onSuccess{tracks.addAll(it)}.onFailure{errors.add("$name unavailable")}};if(q.isNotBlank()&&worker.isNotBlank()&&token.isNotBlank()){runCatching{webSearch(q,worker,token)}.onSuccess{tracks.addAll(0,it)}.onFailure{errors.add("Web search unavailable — check URL and token")}};rank(tracks.filter{q.isBlank()||it.source!="radio"||Regex("\\b(radio|fm|station)\\b",RegexOption.IGNORE_CASE).containsMatchIn(q)},q) to errors} }
 
+    private val openLock=kotlinx.coroutines.sync.Mutex()
+    private var lastOpen=0L
+    private val openCache=linkedMapOf<String,Pair<Long,List<Track>>>()
+    private fun openLicense(raw:String):String {
+        val u=Uri.parse(raw.replaceFirst(Regex("^http:"),"https:"))
+        return if(u.scheme=="https"&&u.host=="creativecommons.org"&&u.userInfo==null&&Regex("/(?:licenses/(?:by|by-sa)/[1-4]\\.[05]/?|publicdomain/(?:zero|mark)/1\\.0/?)").matches(u.path.orEmpty()))"https://creativecommons.org"+u.path else ""
+    }
+    private suspend fun openMusic(q:String):List<Track>{
+        openLock.lock()
+        try {
+            val key=norm(q);val now=System.currentTimeMillis()
+            openCache[key]?.takeIf{now-it.first<300000}?.let{return it.second}
+            val wait=(3500-(now-lastOpen)).coerceAtLeast(0L);if(wait>0)kotlinx.coroutines.delay(wait)
+            lastOpen=System.currentTimeMillis()
+            val data=JSONObject(get("https://api.openverse.org/v1/audio/?q="+enc(q.take(100))+"&category=music&license=by%2Cby-sa%2Ccc0%2Cpdm&page_size=15&mature=false"))
+            val rows=array(data.getJSONArray("results")){t->
+                val id=t.optString("id");val title=t.optString("title");val stream=t.optString("url");val source=t.optString("foreign_landing_url");val license=openLicense(t.optString("license_url"))
+                if(id.isBlank()||title.isBlank()||!https(stream)||!https(source)||license.isBlank()||t.optString("category")!="music"||t.optBoolean("mature"))null
+                else Track("ov:$id",title,t.optString("creator","See source credits"),"openverse",stream,original=source,license=license,attribution=t.optString("attribution"))
+            }
+            if(openCache.size>=30)openCache.remove(openCache.keys.first())
+            openCache[key]=System.currentTimeMillis() to rows
+            return rows
+        }finally{openLock.unlock()}
+    }
     private fun webSearch(q:String,base:String,token:String):List<Track>{
         val u=Uri.parse(base);require(u.scheme=="https"&&!u.host.isNullOrBlank()&&u.userInfo==null)
         val url=u.buildUpon().clearQuery().fragment(null).appendPath("search").appendQueryParameter("q",q).build().toString()
