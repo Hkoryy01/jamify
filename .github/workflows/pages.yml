@@ -33,7 +33,7 @@ jobs:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
           for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error --max-time 20 "$SITE" -o /tmp/echo-index.html && grep -q 'Play from Link' /tmp/echo-index.html && curl --fail --silent --show-error --max-time 20 "${SITE%/}/universal.mjs" -o /tmp/echo-universal.mjs && grep -q 'ytmusicapi' /tmp/echo-universal.mjs; then
+            if curl --fail --silent --show-error --max-time 20 "$SITE" -o /tmp/echo-index.html && grep -q 'Browser edition' /tmp/echo-index.html && curl --fail --silent --show-error --max-time 20 "${SITE%/}/brave-links.mjs" -o /tmp/echo-universal.mjs && grep -q 'musicSearch' /tmp/echo-universal.mjs; then
               echo "Verified HTTPS homepage and current universal search asset: $SITE"
               exit 0
             fi

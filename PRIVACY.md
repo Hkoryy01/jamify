@@ -21,3 +21,5 @@ Android local audio is optional, selected via system document picker. Read grant
 Private library page sends credentials only to the user-selected HTTPS Navidrome server, with metadata calls via POST and stream/artwork keys in URLs per API. Keys are in page memory, not persisted. No third-party scripts on private page; no referrer. Server/proxy logs may retain URL keys; restrict logs and revoke keys as needed.
 
 If enabled, private music metadata queries go to the user-selected server and YouTube Music. No YouTube account cookies collected. No stream URLs returned. Token is session-only.
+
+Browser edition stores saved links locally, optional service credentials in session only. Browser/provider manage playback independently.

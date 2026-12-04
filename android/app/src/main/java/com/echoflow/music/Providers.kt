@@ -62,7 +62,7 @@ object Providers {
             return rows
         }finally{openLock.unlock()}
     }
-    private fun webSearch(q:String,base:String,token:String):List<Track>{
+    fun webSearch(q:String,base:String,token:String):List<Track>{
         val u=Uri.parse(base);require(u.scheme=="https"&&!u.host.isNullOrBlank()&&u.userInfo==null)
         val url=u.buildUpon().clearQuery().fragment(null).appendPath("search").appendQueryParameter("q",q).build().toString()
         val d=JSONObject(get(url,token)).getJSONArray("tracks")

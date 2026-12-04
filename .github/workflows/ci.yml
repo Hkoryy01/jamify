@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.mjs
-      - run: node --check web/app.mjs && node --check web/sw.js
+      - run: node --check web/app.mjs && node --check web/brave-app.mjs && node --check web/sw.js
   android:
     runs-on: ubuntu-latest
     permissions:

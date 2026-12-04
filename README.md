@@ -49,3 +49,6 @@ Retro/Symphony-inspired optional local audio library via Android system document
 Actual upstream Navidrome v0.65.0 Docker backend and original frontend are configured under private-server/. Independent OpenSubsonic web client at private.html supports authenticated library search, album browsing, favorites, playlist browsing and native HTML audio. Android settings can open the original server UI. Server installation, admin setup and your own library remain required. No server is hosted by GitHub Pages. See private-server/README.md.
 
 Optional unofficial YouTube Music metadata bridge in music-discovery/: actual ytmusicapi songs search, existing web/Android private-search settings, no extraction. Requires an authorized Python host, not deployed on Pages.
+
+## v0.4.0 Browser edition
+New independent music discovery UI and Android launcher with explicit Brave handoff to original music websites. Optional existing metadata service, no backend required for search links. Previous UI at legacy.html and Android Settings > Classic music player. No browser modification or guaranteed background playback. Official Brave documentation: https://brave.com/whats-new/android-youtube-improvements/.
