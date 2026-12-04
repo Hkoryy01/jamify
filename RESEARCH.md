@@ -15,3 +15,4 @@ Research based on current publicly accessible documentation; NetMirror internal 
 - https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ — alternative static hosting, free tier limits apply.
 - https://brave.com/search/api/ — optional web discovery, credentials and current billing terms required.
 Decision: preserve established native app and static web, add official embeds and keyless catalog discovery, no paid integrations. Search metadata availability and playback entitlement are distinct. No claim of universal commercial music coverage.
+- https://api.openverse.org/v1/ — openly licensed audio search; anonymous limits apply, license/attribution and hosting terms must be respected. https://docs.openverse.org/terms_of_service.html — verify source license; no claim of commercial catalog coverage.

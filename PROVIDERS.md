@@ -15,3 +15,4 @@
 | Other services | not integrated | not integrated | no unauthorized extraction |
 
 Metadata results are not playable; discovery links are explicit. Embed loaded does not mean playback successful. Commons/Archive license attribution links must remain visible.
+Openverse: keyless web audio search, music category, recognized CC BY/BY-SA/CC0/PD-mark only; source attribution and license shown. Anonymous rate limits and host availability apply. Android adapter pending.

@@ -20,8 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: web
       - uses: actions/deploy-pages@v4
         id: deployment
+
+      - name: Verify deployed homepage and assets
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --max-time 20 "$SITE" -o /tmp/echo-index.html && grep -q 'Play from Link' /tmp/echo-index.html && curl --fail --silent --show-error --max-time 20 "${SITE%/}/universal.mjs" -o /tmp/echo-universal.mjs && grep -q 'openverseSearch' /tmp/echo-universal.mjs; then
+              echo "Verified HTTPS homepage and current universal search asset: $SITE"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

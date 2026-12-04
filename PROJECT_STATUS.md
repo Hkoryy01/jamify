@@ -4,3 +4,4 @@
 - Stage 6: fixture tests added. Live 50-query accuracy, browser/device playback, PWA installation, mobile visual QA and production link verification pending; no invented metrics.
 - Stages 7–8: existing CI and Pages workflows retained. Check actual runs for results.
 - Pending: React migration not needed for MVP; Android playlist parity, Commons/Archive/metadata search parity, full link metadata, robust transliteration, HLS.js/DASH web, recommendations/artist/album pages, playlist export/import, equalizer/lyrics, dependency auditing and production signing. No paid integrations enabled.
+Follow-up: Openverse adapter and relevance ordering added; 50-query benchmark and HTTPS Pages smoke check configured. Benchmark does not play or download media; coverage is a candidate measure only. Verify actual CI results separately.

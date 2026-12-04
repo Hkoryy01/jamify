@@ -28,3 +28,5 @@ YouTube search now targets India, syndicated/embeddable videos, and retries with
 
 ## Universal discovery v0.2.0
 Web: keyless MusicBrainz metadata and licensed Commons audio search, SoundCloud/Spotify official link embeds, Internet Archive licensed link resolution, direct authorized audio, local files, playlists, theme, volume and speed. Android retains native Media3 and adds Spotify/SoundCloud/direct link playback candidates. See PROVIDERS.md and PROJECT_STATUS.md for precise limits. No catalog or device playback guarantee.
+
+Openverse extends keyless open music discovery; exact metadata matches can rank ahead of unrelated playable candidates. Automated benchmark workflow records real provider search results for 50 queries (no audio download or fake playback metrics).
