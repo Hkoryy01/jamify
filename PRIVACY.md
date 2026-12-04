@@ -3,3 +3,5 @@ EchoFlow does not require an account or operate its own analytics service. Favor
 Typing in the search box may send partial search terms to Apple's iTunes Search API for song/artist suggestions. Optional Google search sends queries to Google. No Apple audio previews or artwork are used for suggestions. The public Google engine ID is stored locally if configured.
 
 Optional private search service receives submitted queries and a private access token; it forwards queries to configured YouTube or Brave Search APIs. Provider keys stay on the service. No media is proxied. Web configuration is session-only. Android can receive YouTube URLs explicitly shared by the user.
+
+Universal search sends submitted terms to MusicBrainz and Wikimedia Commons. Explicit Archive links fetch metadata from archive.org. Spotify and SoundCloud widgets contact their providers only when opened. Local audio is not uploaded or persisted; recent queries and playlist metadata stay in browser local storage. Direct URLs are not persisted by the new web playback flow. Provider cookies and login restrictions remain intact.

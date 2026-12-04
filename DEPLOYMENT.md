@@ -1,0 +1,4 @@
+# Deployment
+Existing GitHub Pages prototype: https://hkoryy01.github.io/jamify/ (verify latest workflow and actual URL; not guaranteed by this file).
+CI workflow builds debug APK with Java 17, Android SDK 35 and Gradle 8.9; successful main-branch runs publish prereleases and SHA256. Download at https://github.com/Hkoryy01/jamify/releases. Debug signing may differ between runners; uninstall old APK only after backing up data if Android rejects update. No production signing key exists here.
+Serve web locally: python3 -m http.server 8080 --directory web. Run tests: node --test tests/*.test.mjs. Enable Pages GitHub Actions source if needed. Cloudflare static assets is optional; no account configured. Costs: no mandatory paid API/server for prototype within free limits, data charges/provider quotas may apply. Private Worker needs own URL/token and provider key; no paid service activated.

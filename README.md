@@ -25,3 +25,6 @@ Search providers → audio player (Media3 or Web Media Session) or visible YouTu
 
 ## Search coverage update (0.1.3)
 YouTube search now targets India, syndicated/embeddable videos, and retries without the music category when no result exists. Optional private web-search service in `search-worker/` uses official YouTube or Brave web search to return video IDs for official in-app playback. Deployment and keys are required; no provider keys are included. Android accepts shared YouTube links. Without a configured search provider, commercial music discovery is still limited; use the explicit Google/YouTube discovery links. Brave Search credits are subject to the provider's conditions. No full catalog or playback guarantee.
+
+## Universal discovery v0.2.0
+Web: keyless MusicBrainz metadata and licensed Commons audio search, SoundCloud/Spotify official link embeds, Internet Archive licensed link resolution, direct authorized audio, local files, playlists, theme, volume and speed. Android retains native Media3 and adds Spotify/SoundCloud/direct link playback candidates. See PROVIDERS.md and PROJECT_STATUS.md for precise limits. No catalog or device playback guarantee.

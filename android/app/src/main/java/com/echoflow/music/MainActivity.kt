@@ -47,7 +47,7 @@ class MainActivity: ComponentActivity() {
         fun refresh(q:String){showSuggestions=false;submitted=q;val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key,worker,token);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
         fun favorite(t:Track){saved=if(saved.any{it.id==t.id})saved.filter{it.id!=t.id}else listOf(t)+saved;persist("saved",saved)}
         fun item(t:Track)=MediaItem.Builder().setMediaId(t.id).setUri(t.url).setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).apply{if(t.art.startsWith("https://"))setArtworkUri(Uri.parse(t.art))}.build()).build()
-        fun play(t:Track,list:List<Track>){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history);if(t.source=="youtube"){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&it.source!="youtube"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
+        fun play(t:Track,list:List<Track>){if(t.source!="direct"){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history)};if(Providers.embedded(t)){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&!Providers.embedded(it)&&it.source!="direct"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
         LaunchedEffect(Unit){if(sharedQuery.isBlank())refresh("")}
         LaunchedEffect(sharedQuery){if(sharedQuery.isNotBlank()){query=sharedQuery;refresh(sharedQuery);sharedQuery=""}}
         DisposableEffect(c){val listener=object:Player.Listener{override fun onIsPlayingChanged(isPlaying:Boolean){playing=isPlaying};override fun onMediaMetadataChanged(mediaMetadata:MediaMetadata){title=mediaMetadata.title?.toString().orEmpty()};override fun onPlayerError(error:PlaybackException){status="Stream unavailable: ${error.errorCodeName}"}};c?.addListener(listener);playing=c?.isPlaying==true;title=c?.mediaMetadata?.title?.toString().orEmpty();onDispose{c?.removeListener(listener)}}
@@ -86,7 +86,7 @@ class MainActivity: ComponentActivity() {
                     Button(onClick={saved=emptyList();history=emptyList();persist("saved",saved);persist("history",history)}){Text("Clear library")}
                 }else{
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        OutlinedTextField(query,{query=it;showSuggestions=true},modifier=Modifier.weight(1f),label={Text("Song, artist or YouTube URL")},singleLine=true)
+                        OutlinedTextField(query,{query=it;showSuggestions=true},modifier=Modifier.weight(1f),label={Text("Song, artist or music URL")},singleLine=true)
                         Button(onClick={refresh(query.trim())}){Text("Search")}
                     }
                     if(showSuggestions&&suggestions.isNotEmpty()){
@@ -107,9 +107,9 @@ class MainActivity: ComponentActivity() {
                                     Text(t.title,style=MaterialTheme.typography.titleMedium)
                                     Text("${t.artist} · ${t.source}")
                                     Row{
-                                        Button(onClick={play(t,list)}){Text(if(t.source=="youtube")"Play video" else "Play")}
-                                        TextButton(onClick={favorite(t)}){Text(if(saved.any{it.id==t.id})"♥ Saved" else "♡ Save")}
-                                        if(t.source!="youtube")TextButton(onClick={if(c!=null)c.addMediaItem(item(t))else status="Player connecting"}){Text("Queue +")}
+                                        Button(onClick={if(t.source=="direct"){android.app.AlertDialog.Builder(this@MainActivity).setMessage("Play only audio you own or have permission to stream.").setPositiveButton("Play"){_,_->play(t,list)}.setNegativeButton("Cancel",null).show()}else play(t,list)}){Text(if(Providers.embedded(t))"Open player" else "Play")}
+                                        if(t.source!="direct")TextButton(onClick={favorite(t)}){Text(if(saved.any{it.id==t.id})"♥ Saved" else "♡ Save")}
+                                        if(!Providers.embedded(t)&&t.source!="direct")TextButton(onClick={if(c!=null)c.addMediaItem(item(t))else status="Player connecting"}){Text("Queue +")}
                                     }
                                 }
                             }

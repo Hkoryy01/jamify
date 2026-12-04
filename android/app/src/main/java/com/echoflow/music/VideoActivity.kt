@@ -18,10 +18,11 @@ class VideoActivity : Activity() {
     private val origin get() = "https://$packageName"
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val track = Providers.youtubeLink(intent.getStringExtra("video_url").orEmpty())
-        if (track == null) { finish(); return }
+        val raw = intent.getStringExtra("video_url").orEmpty()
+        val track = Providers.youtubeLink(raw) ?: Providers.universalLink(raw)
+        if (track == null || !Providers.embedded(track)) { finish(); return }
         val id = track.id.substringAfter(':')
-        embed = if (track.id.startsWith("ytlist:"))
+        embed = Providers.embedUrl(track) ?: if (track.id.startsWith("ytlist:"))
             "https://www.youtube.com/embed/videoseries?list=$id&playsinline=1"
         else "https://www.youtube.com/embed/$id?playsinline=1"
         val root = LinearLayout(this).apply {
@@ -32,7 +33,7 @@ class VideoActivity : Activity() {
         fun label(value: String) = TextView(this).apply { text = value; setTextColor(Color.WHITE); textSize = 16f; setPadding(8,12,8,12) }
         root.addView(Button(this).apply { text = "Back to EchoFlow"; setOnClickListener { finish() } })
         root.addView(label(intent.getStringExtra("video_title") ?: "YouTube video"))
-        root.addView(label("YouTube · Official video player · Foreground only"))
+        root.addView(label("Official provider player · Foreground only"))
         val player = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -46,14 +47,14 @@ class VideoActivity : Activity() {
         }
         web = player
         root.addView(player, LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(label("If this video cannot be embedded, choose another result or open it on YouTube."))
-        root.addView(Button(this).apply { text = "Open on YouTube (optional)"; setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(track.url))) } } })
+        root.addView(label("If this item cannot be embedded, choose another result or open the original source."))
+        root.addView(Button(this).apply { text = "Open original source (optional)"; setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(track.url))) } } })
         setContentView(root)
     }
     override fun onResume() {
         super.onResume()
         val url = embed ?: return
-        val html = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><style>html,body{margin:0;background:#000;height:100%}iframe{width:100%;height:100%;min-width:200px;min-height:200px;border:0}</style></head><body><iframe title="YouTube video" src="${url.replace("&", "&amp;")}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>"""
+        val html = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><style>html,body{margin:0;background:#000;height:100%}iframe{width:100%;height:100%;min-width:200px;min-height:200px;border:0}</style></head><body><iframe title="Official provider player" src="${url.replace("&", "&amp;")}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>"""
         web?.onResume()
         web?.loadDataWithBaseURL(origin,html,"text/html","UTF-8",null)
     }
