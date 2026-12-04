@@ -11,3 +11,5 @@ Search also sends submitted keywords to Openverse. Openverse audio comes directl
 Submitted search terms may also query the Apple iTunes catalog for text metadata and store links. MusicBrainz linked-player lookup occurs only on explicit request; no third-party embed is loaded until the user opens a player.
 
 Android now also queries the iTunes catalog for submitted search text. Catalog matches are metadata only, with external official source links; no Apple audio or artwork is fetched for playback.
+
+Pasted YouTube video IDs may be sent to public oEmbed, and configured YouTube Data API for metadata checks. Optional private search service may forward only a validated video ID to oEmbed. No returned HTML is injected. On-demand catalog linked-player lookup may query MusicBrainz with song and artist.

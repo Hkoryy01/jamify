@@ -35,3 +35,6 @@ Openverse extends keyless open music discovery; exact metadata matches can rank 
 Original red-accent compact music interface, mobile bottom navigation and desktop sidebar. Apple catalog text metadata links (no Apple previews/artwork), MusicBrainz linked provider player lookup and official Audius URL resolver. Search favors catalog identity and demotes explicitly marked alternate versions unless requested. YTDLnis-inspired single search/link entry, no yt-dlp extraction. Prior 50-query baseline: top1 2%, top5 14%, matching playback candidates 8%; not playback verification. New benchmark pending.
 
 Android now includes text-only catalog song matches with official source links, and filters metadata out of its audio queue.
+
+## v0.2.2 YouTube metadata and diagnostics
+Known video links attempt public oEmbed metadata (browser CORS can prevent it; optional private Worker provides a metadata-only route). Android uses native HTTPS. Configured YouTube search batches video details to filter nonembeddable, regional and age-restricted candidates. Catalog results can request official linked players using MusicBrainz relations or configured search. Player errors explain restrictions. No unrestricted streaming or extraction. Prior live benchmark: 64% top1, 90% top5, 8% matching playback candidates; no playback measured.

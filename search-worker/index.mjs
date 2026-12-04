@@ -13,9 +13,10 @@ export default {async fetch(request,env){
  if(origin&&origin!==allowed)return out({error:'Origin not allowed'},403);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:h});
  const u=new URL(request.url);
- if(u.pathname!=='/search'||request.method!=='GET')return out({error:'Not found'},404);
+ if(!['/search','/metadata'].includes(u.pathname)||request.method!=='GET')return out({error:'Not found'},404);
  if(!env.SEARCH_ACCESS_TOKEN)return out({error:'Search service not configured'},503);
  if(request.headers.get('Authorization')!=='Bearer '+env.SEARCH_ACCESS_TOKEN)return out({error:'Invalid access token'},401);
+ if(u.pathname==='/metadata'){const id=u.searchParams.get('id')||'';if(!/^[A-Za-z0-9_-]{11}$/.test(id))return out({error:'Invalid video ID'},400);try{const p=new URLSearchParams({url:'https://www.youtube.com/watch?v='+id,format:'json'});const r=await fetch('https://www.youtube.com/oembed?'+p,{signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)return out({error:'Metadata unavailable'},502);const data=await r.json();return out({type:data.type,title:data.title,author_name:data.author_name,thumbnail_url:data.thumbnail_url})}catch{return out({error:'Metadata unavailable'},502)}}
  const q=(u.searchParams.get('q')||'').trim();if(q.length<2||q.length>120||/https?:\/\//i.test(q))return out({error:'Invalid query'},400);
  if(!env.YOUTUBE_API_KEY&&!env.BRAVE_API_KEY)return out({error:'No provider configured'},503);
  let tracks=[],errors=[];
