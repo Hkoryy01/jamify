@@ -8,3 +8,5 @@ Follow-up: Openverse adapter and relevance ordering added; 50-query benchmark an
 
 ## v0.2.1 design and source matching
 Backup: backup/pre-frontend-20261204. Prior 50-query live benchmark finished: top1 2%, top5 14%, matching candidate coverage 8%, 25 failed provider requests, no playback measured. Redesigned web UI and refreshed native palette/nav. Apple text catalog metadata and MusicBrainz related official embed links implemented; Audius official resolve. New tests and deployment verification pending. No universal commercial catalog license, no yt-dlp, no cross-device playback guarantee.
+
+Native catalog parity: Apple song text identification in Android, external official source actions instead of fake play, catalog entries excluded from native queue. Follow-up benchmark triggered by updated benchmark script. Browser/device playback is not verified.

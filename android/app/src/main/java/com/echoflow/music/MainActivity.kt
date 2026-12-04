@@ -47,7 +47,7 @@ class MainActivity: ComponentActivity() {
         fun refresh(q:String){showSuggestions=false;submitted=q;val n=++generation;view="Home";status="Finding music…";scope.launch{val (tracks,errors)=Providers.search(q,key,worker,token);if(n==generation){results=tracks;status=(listOf(if(tracks.isEmpty())"No results. Try a different query." else "${tracks.size} results")+errors).joinToString(" · ")}}}
         fun favorite(t:Track){saved=if(saved.any{it.id==t.id})saved.filter{it.id!=t.id}else listOf(t)+saved;persist("saved",saved)}
         fun item(t:Track)=MediaItem.Builder().setMediaId(t.id).setUri(t.url).setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).apply{if(t.art.startsWith("https://"))setArtworkUri(Uri.parse(t.art))}.build()).build()
-        fun play(t:Track,list:List<Track>){if(t.source!="direct"){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history)};if(Providers.embedded(t)){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&!Providers.embedded(it)&&it.source!="direct"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
+        fun play(t:Track,list:List<Track>){if(t.source=="catalog"){status="Song identified — choose an official source";return};if(t.source!="direct"){history=(listOf(t)+history.filter{it.id!=t.id}).take(100);persist("history",history)};if(Providers.embedded(t)){c?.pause();runCatching{startActivity(Intent(this@MainActivity,VideoActivity::class.java).putExtra("video_url",t.url).putExtra("video_title",t.title))}.onFailure{status="Unable to open the in-app video player"};return};if(c==null){status="Connecting to playback service. Try again.";return};val queue=listOf(t)+list.filter{it.id!=t.id&&!Providers.embedded(it)&&it.source!="direct"&&it.source!="catalog"};c.setMediaItems(queue.map(::item));c.prepare();c.play()}
         LaunchedEffect(Unit){if(sharedQuery.isBlank())refresh("")}
         LaunchedEffect(sharedQuery){if(sharedQuery.isNotBlank()){query=sharedQuery;refresh(sharedQuery);sharedQuery=""}}
         DisposableEffect(c){val listener=object:Player.Listener{override fun onIsPlayingChanged(isPlaying:Boolean){playing=isPlaying};override fun onMediaMetadataChanged(mediaMetadata:MediaMetadata){title=mediaMetadata.title?.toString().orEmpty()};override fun onPlayerError(error:PlaybackException){status="Stream unavailable: ${error.errorCodeName}"}};c?.addListener(listener);playing=c?.isPlaying==true;title=c?.mediaMetadata?.title?.toString().orEmpty();onDispose{c?.removeListener(listener)}}
@@ -105,11 +105,16 @@ class MainActivity: ComponentActivity() {
                             Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
                                 Column(Modifier.padding(12.dp)){
                                     Text(t.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    Text("${t.artist} · ${t.source}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${t.artist} · ${if(t.source=="catalog")"Song match only" else t.source}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                                     Row{
+                                        if(t.source=="catalog"){
+                                            TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(t.url)))}}){Text("Apple Music")}
+                                            TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results").buildUpon().appendQueryParameter("search_query",t.title+" "+t.artist+" official song").build()))}}){Text("Find video")}
+                                        }else{
                                         Button(onClick={if(t.source=="direct"){android.app.AlertDialog.Builder(this@MainActivity).setMessage("Play only audio you own or have permission to stream.").setPositiveButton("Play"){_,_->play(t,list)}.setNegativeButton("Cancel",null).show()}else play(t,list)}){Text(if(Providers.embedded(t))"Open player" else "Play")}
                                         if(t.source!="direct")TextButton(onClick={favorite(t)}){Text(if(saved.any{it.id==t.id})"♥ Saved" else "♡ Save")}
                                         if(!Providers.embedded(t)&&t.source!="direct")TextButton(onClick={if(c!=null)c.addMediaItem(item(t))else status="Player connecting"}){Text("Queue +")}
+                                        }
                                     }
                                 }
                             }

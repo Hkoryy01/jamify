@@ -9,3 +9,5 @@ Universal search sends submitted terms to MusicBrainz and Wikimedia Commons. Exp
 Search also sends submitted keywords to Openverse. Openverse audio comes directly from its declared source, subject to that source's privacy and availability.
 
 Submitted search terms may also query the Apple iTunes catalog for text metadata and store links. MusicBrainz linked-player lookup occurs only on explicit request; no third-party embed is loaded until the user opens a player.
+
+Android now also queries the iTunes catalog for submitted search text. Catalog matches are metadata only, with external official source links; no Apple audio or artwork is fetched for playback.
