@@ -30,7 +30,7 @@ import org.json.JSONArray
 class MainActivity: ComponentActivity() {
     private var controller by mutableStateOf<MediaController?>(null)
     private var sharedQuery by mutableStateOf("")
-    private fun acceptShare(i:Intent?){if(i?.action==Intent.ACTION_SEND){val text=i.getStringExtra(Intent.EXTRA_TEXT).orEmpty();val url=Regex("https?://[^\\s]+").findAll(text).map{it.value.trimEnd(')',',','.')}.firstOrNull{Providers.youtubeLink(it)!=null};if(url!=null)sharedQuery=url}}
+    private fun acceptShare(i:Intent?){if(i?.action==Intent.ACTION_SEND){val text=i.getStringExtra(Intent.EXTRA_TEXT).orEmpty();val url=Regex("https?://[^\\s]+").findAll(text).map{it.value.trimEnd(')',',','.')}.firstOrNull{Providers.youtubeLink(it)!=null||Providers.universalLink(it)!=null};if(url!=null)sharedQuery=url}}
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);acceptShare(intent)}
     private var future:ListenableFuture<MediaController>?=null
     private val prefs by lazy { getSharedPreferences("echo",MODE_PRIVATE) }
@@ -38,7 +38,7 @@ class MainActivity: ComponentActivity() {
     private fun persist(key:String,tracks:List<Track>){prefs.edit().putString(key,JSONArray(tracks.map{it.json()}).toString()).apply()}
     override fun onStart(){super.onStart();val f=MediaController.Builder(this,SessionToken(this,ComponentName(this,PlaybackService::class.java))).buildAsync();future=f;f.addListener({if(future===f)controller=runCatching{f.get()}.getOrNull()},ContextCompat.getMainExecutor(this))}
     override fun onStop(){future?.let{MediaController.releaseFuture(it)};future=null;controller=null;super.onStop()}
-    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);acceptShare(intent);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xFFBEA3FF),background=Color(0xFF0B0911),surface=Color(0xFF181222))){Screen()}}}
+    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);acceptShare(intent);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xFFFF5266),onPrimary=Color(0xFF201017),background=Color(0xFF101014),surface=Color(0xFF1A1A20))){Screen()}}}
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Screen(){
         val scope=rememberCoroutineScope();var query by remember{mutableStateOf("")};var key by remember{mutableStateOf("")};var worker by remember{mutableStateOf("")};var token by remember{mutableStateOf("")};var view by remember{mutableStateOf("Home")};var status by remember{mutableStateOf("Finding music…")};var results by remember{mutableStateOf(emptyList<Track>())};var saved by remember{mutableStateOf(load("saved"))};var history by remember{mutableStateOf(load("history"))};var generation by remember{mutableIntStateOf(0)};var title by remember{mutableStateOf("")};var playing by remember{mutableStateOf(false)};var progress by remember{mutableFloatStateOf(0f)};var duration by remember{mutableLongStateOf(0L)};var sleep by remember{mutableIntStateOf(0)};val c=controller
@@ -68,12 +68,12 @@ class MainActivity: ComponentActivity() {
                         TextButton(onClick={c?.let{it.repeatMode=if(it.repeatMode==Player.REPEAT_MODE_ONE)Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE;status=if(it.repeatMode==Player.REPEAT_MODE_ONE)"Repeat on" else "Repeat off"}}){Text("Repeat")}
                     }
                 }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){listOf("Home","Library","Settings").forEach{v->TextButton(onClick={view=v}){Text(v)}}}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){listOf("Home","Search","Library","Settings").forEach{v->TextButton(onClick={if(v=="Home"){query="";refresh("")}else view=v}){Text(v,color=if(view==v)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)}}}
             }
         }){padding->
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)){
                 Text("EchoFlow Music",style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.primary)
-                Text("Your sound. Your space.")
+                Text("Your music, your way.",color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
                 if(view=="Settings"){
                     OutlinedTextField(key,{key=it},label={Text("Optional YouTube API key")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
@@ -93,19 +93,19 @@ class MainActivity: ComponentActivity() {
                         Text("Music suggestions",style=MaterialTheme.typography.labelMedium)
                         LazyColumn(Modifier.heightIn(max=160.dp)){items(suggestions,key={it.label}){s->TextButton(onClick={query=s.query;refresh(s.query)}){Text(s.label)}}}
                     }
-                    if(query.isNotBlank()&&!query.startsWith("http",true))TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Providers.googleMusicUrl(query))) }.onFailure{status="No browser available"}}){Text("Find more videos on Google ↗")}
+                    if(query.isNotBlank()&&!query.startsWith("http",true))TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Providers.googleMusicUrl(query))) }.onFailure{status="No browser available"}}){Text("Find official sources ↗")}
                     Text(status,Modifier.padding(vertical=12.dp))
                     if(submitted.isNotBlank()&&results.none{it.source=="youtube"}&&Providers.youtubeLink(submitted)==null){
-                        Text("Popular song missing? Connect YouTube search or search YouTube and share the video to Jamify.",style=MaterialTheme.typography.bodySmall)
+                        Text("Original recording not available? Find an official version.",style=MaterialTheme.typography.bodySmall)
                         Row{TextButton(onClick={view="Settings"}){Text("Connect search")};TextButton(onClick={runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results").buildUpon().appendQueryParameter("search_query",submitted+" official song").build()))}}){Text("Search YouTube ↗")}}
                     }
                     val list=if(view=="Library")(saved+history).distinctBy{it.id}else results
                     LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(list,key={it.id}){t->
-                            Card(Modifier.fillMaxWidth()){
+                            Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
                                 Column(Modifier.padding(12.dp)){
-                                    Text(t.title,style=MaterialTheme.typography.titleMedium)
-                                    Text("${t.artist} · ${t.source}")
+                                    Text(t.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text("${t.artist} · ${t.source}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                                     Row{
                                         Button(onClick={if(t.source=="direct"){android.app.AlertDialog.Builder(this@MainActivity).setMessage("Play only audio you own or have permission to stream.").setPositiveButton("Play"){_,_->play(t,list)}.setNegativeButton("Cancel",null).show()}else play(t,list)}){Text(if(Providers.embedded(t))"Open player" else "Play")}
                                         if(t.source!="direct")TextButton(onClick={favorite(t)}){Text(if(saved.any{it.id==t.id})"♥ Saved" else "♡ Save")}

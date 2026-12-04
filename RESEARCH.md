@@ -16,3 +16,8 @@ Research based on current publicly accessible documentation; NetMirror internal 
 - https://brave.com/search/api/ — optional web discovery, credentials and current billing terms required.
 Decision: preserve established native app and static web, add official embeds and keyless catalog discovery, no paid integrations. Search metadata availability and playback entitlement are distinct. No claim of universal commercial music coverage.
 - https://api.openverse.org/v1/ — openly licensed audio search; anonymous limits apply, license/attribution and hosting terms must be respected. https://docs.openverse.org/terms_of_service.html — verify source license; no claim of commercial catalog coverage.
+
+- https://ytdlnis.org/docs/guides/getting-started and https://github.com/deniscerri/ytdlnis — public downloader uses yt-dlp; adopts one search/link input and share flow only, not extractor. Open-source software license does not grant music rights.
+- https://musicbrainz.org/relationship/7e41ef12-a124-4324-afdb-fdbae687a89c — free streaming relationship, selected on explicit user action; community metadata not entitlement proof.
+- https://performance-partners.apple.com/search-api — Apple catalog metadata and store links, no promotional artwork or preview audio used.
+- https://api.audius.co/v1 — official resolve endpoint, tracks subject to access restrictions.

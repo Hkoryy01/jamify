@@ -16,3 +16,5 @@
 
 Metadata results are not playable; discovery links are explicit. Embed loaded does not mean playback successful. Commons/Archive license attribution links must remain visible.
 Openverse: keyless web audio search, music category, recognized CC BY/BY-SA/CC0/PD-mark only; source attribution and license shown. Anonymous rate limits and host availability apply. Android adapter pending.
+
+Apple iTunes Search: text catalog identity and store links only, not playable. MusicBrainz recording URL relationships: on-demand official YouTube/Spotify/SoundCloud link candidates, not verified playability. Audius link resolver uses official API; unsupported links retain external fallback.

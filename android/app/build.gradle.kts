@@ -1,6 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android { namespace = "com.echoflow.music"; compileSdk = 35
- defaultConfig { applicationId = "com.echoflow.music"; minSdk = 26; targetSdk = 35; versionCode = 5; versionName = "0.2.0" }
+ defaultConfig { applicationId = "com.echoflow.music"; minSdk = 26; targetSdk = 35; versionCode = 6; versionName = "0.2.1" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }

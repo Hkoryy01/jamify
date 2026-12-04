@@ -5,3 +5,6 @@
 - Stages 7–8: existing CI and Pages workflows retained. Check actual runs for results.
 - Pending: React migration not needed for MVP; Android playlist parity, Commons/Archive/metadata search parity, full link metadata, robust transliteration, HLS.js/DASH web, recommendations/artist/album pages, playlist export/import, equalizer/lyrics, dependency auditing and production signing. No paid integrations enabled.
 Follow-up: Openverse adapter and relevance ordering added; 50-query benchmark and HTTPS Pages smoke check configured. Benchmark does not play or download media; coverage is a candidate measure only. Verify actual CI results separately.
+
+## v0.2.1 design and source matching
+Backup: backup/pre-frontend-20261204. Prior 50-query live benchmark finished: top1 2%, top5 14%, matching candidate coverage 8%, 25 failed provider requests, no playback measured. Redesigned web UI and refreshed native palette/nav. Apple text catalog metadata and MusicBrainz related official embed links implemented; Audius official resolve. New tests and deployment verification pending. No universal commercial catalog license, no yt-dlp, no cross-device playback guarantee.

@@ -30,3 +30,6 @@ YouTube search now targets India, syndicated/embeddable videos, and retries with
 Web: keyless MusicBrainz metadata and licensed Commons audio search, SoundCloud/Spotify official link embeds, Internet Archive licensed link resolution, direct authorized audio, local files, playlists, theme, volume and speed. Android retains native Media3 and adds Spotify/SoundCloud/direct link playback candidates. See PROVIDERS.md and PROJECT_STATUS.md for precise limits. No catalog or device playback guarantee.
 
 Openverse extends keyless open music discovery; exact metadata matches can rank ahead of unrelated playable candidates. Automated benchmark workflow records real provider search results for 50 queries (no audio download or fake playback metrics).
+
+## v0.2.1
+Original red-accent compact music interface, mobile bottom navigation and desktop sidebar. Apple catalog text metadata links (no Apple previews/artwork), MusicBrainz linked provider player lookup and official Audius URL resolver. Search favors catalog identity and demotes explicitly marked alternate versions unless requested. YTDLnis-inspired single search/link entry, no yt-dlp extraction. Prior 50-query baseline: top1 2%, top5 14%, matching playback candidates 8%; not playback verification. New benchmark pending.
