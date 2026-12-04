@@ -18,3 +18,5 @@ Metadata results are not playable; discovery links are explicit. Embed loaded do
 Openverse: keyless web audio search, music category, recognized CC BY/BY-SA/CC0/PD-mark only; source attribution and license shown. Anonymous rate limits and host availability apply. Android adapter pending.
 
 Apple iTunes Search: text catalog identity and store links only, not playable. MusicBrainz recording URL relationships: on-demand official YouTube/Spotify/SoundCloud link candidates, not verified playability. Audius link resolver uses official API; unsupported links retain external fallback.
+
+Internet Archive: now also keyless on-demand item search. Items are not playable until original audio file and declared license checks succeed. Jamendo: optional noncommercial web adapter with user client ID, documented stream field only, conservative accepted CC licenses, no download feature. Rights claims are not independently verified.

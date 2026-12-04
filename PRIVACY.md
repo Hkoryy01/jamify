@@ -13,3 +13,5 @@ Submitted search terms may also query the Apple iTunes catalog for text metadata
 Android now also queries the iTunes catalog for submitted search text. Catalog matches are metadata only, with external official source links; no Apple audio or artwork is fetched for playback.
 
 Pasted YouTube video IDs may be sent to public oEmbed, and configured YouTube Data API for metadata checks. Optional private search service may forward only a validated video ID to oEmbed. No returned HTML is injected. On-demand catalog linked-player lookup may query MusicBrainz with song and artist.
+
+Explicit open music searches send search terms to Internet Archive; optional Jamendo search sends query and user-supplied client ID to Jamendo. The ID is stored only for the browser session. No metadata is stripped and audio is not cached.

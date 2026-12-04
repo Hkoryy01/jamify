@@ -38,3 +38,6 @@ Android now includes text-only catalog song matches with official source links, 
 
 ## v0.2.2 YouTube metadata and diagnostics
 Known video links attempt public oEmbed metadata (browser CORS can prevent it; optional private Worker provides a metadata-only route). Android uses native HTTPS. Configured YouTube search batches video details to filter nonembeddable, regional and age-restricted candidates. Catalog results can request official linked players using MusicBrainz relations or configured search. Player errors explain restrictions. No unrestricted streaming or extraction. Prior live benchmark: 64% top1, 90% top5, 8% matching playback candidates; no playback measured.
+
+## Authorized audio expansion
+Web now offers on-demand Internet Archive open-license item search with a second file/license check, plus an optional Jamendo adapter using your own client ID for noncommercial use. No media tags are removed, no stream extraction or bypass. No guarantee that popular commercial recordings exist in these catalogs.
