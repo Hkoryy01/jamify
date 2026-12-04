@@ -17,3 +17,5 @@ Pasted YouTube video IDs may be sent to public oEmbed, and configured YouTube Da
 Explicit open music searches send search terms to Internet Archive; optional Jamendo search sends query and user-supplied client ID to Jamendo. The ID is stored only for the browser session. No metadata is stripped and audio is not cached.
 
 Android local audio is optional, selected via system document picker. Read grants, URI and tag metadata persist on device; files are not uploaded. Native Openverse search sends submitted text; credits and license remain visible. Browser local files are temporary object URLs, never uploaded by this feature.
+
+Private library page sends credentials only to the user-selected HTTPS Navidrome server, with metadata calls via POST and stream/artwork keys in URLs per API. Keys are in page memory, not persisted. No third-party scripts on private page; no referrer. Server/proxy logs may retain URL keys; restrict logs and revoke keys as needed.

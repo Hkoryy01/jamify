@@ -7,3 +7,7 @@ local.properties
 *.jks
 *.keystore
 node_modules/
+
+private-server/data/
+private-server/music/
+private-server/.env

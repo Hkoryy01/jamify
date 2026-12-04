@@ -44,3 +44,6 @@ Web now offers on-demand Internet Archive open-license item search with a second
 
 ## v0.3.0 native music library
 Retro/Symphony-inspired optional local audio library via Android system document picker, persisted read grants and native tag reading. Liked/recent/device/playlist views, named playlists, track removal and audio-only filtering. Native Openverse music search adds declared open-license audio and attribution. Web supports multiple local files in memory and audio-only filtering. Online commercial coverage is still limited; no extraction. No third-party app code copied.
+
+## v0.3.1 private music server
+Actual upstream Navidrome v0.65.0 Docker backend and original frontend are configured under private-server/. Independent OpenSubsonic web client at private.html supports authenticated library search, album browsing, favorites, playlist browsing and native HTML audio. Android settings can open the original server UI. Server installation, admin setup and your own library remain required. No server is hosted by GitHub Pages. See private-server/README.md.

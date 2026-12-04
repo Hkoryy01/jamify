@@ -1,0 +1,38 @@
+name: Verify upstream Navidrome backend
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['private-server/**', '.github/workflows/private-server.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start genuine Navidrome on isolated runner
+        working-directory: private-server
+        run: |
+          mkdir -p data music
+          printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env
+          docker compose config --quiet
+          docker compose up -d
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4533/rest/getOpenSubsonicExtensions?f=json -o /tmp/extensions.json; then break; fi
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/extensions.json'))['subsonic-response']
+          assert d['status']=='ok'
+          print('NAVIDROME_BACKEND_OK',d.get('serverVersion'),d.get('type'))
+          PY
+          curl -fsSL http://127.0.0.1:4533/ -o /tmp/navidrome.html
+          test -s /tmp/navidrome.html
+          echo "NAVIDROME_UI_HTTP_OK"
+      - name: Stop temporary server
+        if: always()
+        working-directory: private-server
+        run: docker compose down

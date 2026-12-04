@@ -18,3 +18,6 @@ Authorized audio expansion: web Archive search and Jamendo adapter added, valida
 
 ## v0.3.0
 Reviewed GitHub android-music-player topic, Spotube plugin architecture, Musify and Retro/Symphony local playback. Backup branch pre-native-library. Native open audio adapter and local library/playlists implemented. Android build and device verification pending; web local files are session-only. No unrestricted commercial streaming.
+
+## v0.3.1
+Navidrome official upstream release v0.65.0 verified November 29, 2026. Added private server compose, isolated independent OpenSubsonic web client, Android server launch and upstream container smoke workflow. No live user server or library credentials available. Authenticated real audio playback remains unverified. Existing search and local playback retained.
