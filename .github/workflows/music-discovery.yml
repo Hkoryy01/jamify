@@ -1,0 +1,19 @@
+name: Verify YouTube Music metadata bridge
+on:
+  push:
+    branches: [main]
+    paths: ['music-discovery/**', '.github/workflows/music-discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r music-discovery/requirements.txt
+      - run: python -m unittest discover -s music-discovery -v
+      - run: python -c "from ytmusicapi import YTMusic; import inspect; print(inspect.signature(YTMusic.search)); print(inspect.signature(YTMusic))"

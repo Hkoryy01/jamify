@@ -19,3 +19,5 @@ Explicit open music searches send search terms to Internet Archive; optional Jam
 Android local audio is optional, selected via system document picker. Read grants, URI and tag metadata persist on device; files are not uploaded. Native Openverse search sends submitted text; credits and license remain visible. Browser local files are temporary object URLs, never uploaded by this feature.
 
 Private library page sends credentials only to the user-selected HTTPS Navidrome server, with metadata calls via POST and stream/artwork keys in URLs per API. Keys are in page memory, not persisted. No third-party scripts on private page; no referrer. Server/proxy logs may retain URL keys; restrict logs and revoke keys as needed.
+
+If enabled, private music metadata queries go to the user-selected server and YouTube Music. No YouTube account cookies collected. No stream URLs returned. Token is session-only.

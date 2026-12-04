@@ -102,13 +102,13 @@ class MainActivity: ComponentActivity() {
                 Spacer(Modifier.height(14.dp))
                 if(view=="Settings"){
                     OutlinedTextField(key,{key=it},label={Text("Optional YouTube API key")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
-                    OutlinedTextField(worker,{worker=it},label={Text("Private web search HTTPS URL")},singleLine=true)
+                    OutlinedTextField(worker,{worker=it},label={Text("Private music search HTTPS URL")},singleLine=true)
                     OutlinedTextField(token,{token=it},label={Text("Search access token")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
                     Text("Private music server",style=MaterialTheme.typography.titleMedium)
                     OutlinedTextField(privateServer,{privateServer=it},label={Text("Your Navidrome HTTPS URL")},singleLine=true)
                     Button(onClick={val u=Uri.parse(privateServer.trim());if(u.scheme=="https"&&!u.host.isNullOrBlank()&&u.userInfo==null&&u.query==null&&u.fragment==null){runCatching{startActivity(Intent(Intent.ACTION_VIEW,u))}.onFailure{status="No browser available"}}else status="Enter a valid HTTPS server URL"}){Text("Open original Navidrome UI")}
                     Text(status,style=MaterialTheme.typography.bodySmall)
-                    Text("Web discovery by Brave Search when configured. A private search service is required.")
+                    Text("YouTube Music metadata (ytmusicapi) or existing private Worker. A running HTTPS service is required; official player only.")
                     Text("Key lives in this session. YouTube videos play in the visible in-app player. Audio background playback uses Media3.")
                     Row{listOf(0,15,30,60).forEach{m->TextButton(onClick={sleep=m}){Text(if(m==0)"Off" else "$m min")}}}
                     Text("Sleep timer: ${if(sleep==0)"Off" else "$sleep min"} (while screen activity is retained)")

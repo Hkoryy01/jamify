@@ -47,3 +47,5 @@ Retro/Symphony-inspired optional local audio library via Android system document
 
 ## v0.3.1 private music server
 Actual upstream Navidrome v0.65.0 Docker backend and original frontend are configured under private-server/. Independent OpenSubsonic web client at private.html supports authenticated library search, album browsing, favorites, playlist browsing and native HTML audio. Android settings can open the original server UI. Server installation, admin setup and your own library remain required. No server is hosted by GitHub Pages. See private-server/README.md.
+
+Optional unofficial YouTube Music metadata bridge in music-discovery/: actual ytmusicapi songs search, existing web/Android private-search settings, no extraction. Requires an authorized Python host, not deployed on Pages.

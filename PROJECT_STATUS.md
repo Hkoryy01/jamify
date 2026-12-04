@@ -21,3 +21,5 @@ Reviewed GitHub android-music-player topic, Spotube plugin architecture, Musify 
 
 ## v0.3.1
 Navidrome official upstream release v0.65.0 verified November 29, 2026. Added private server compose, isolated independent OpenSubsonic web client, Android server launch and upstream container smoke workflow. No live user server or library credentials available. Authenticated real audio playback remains unverified. Existing search and local playback retained.
+
+YouTube Music discovery: optional private ytmusicapi adapter with authenticated search, rate limiting, memory cache, official player results. Web and Android reuse existing private search configuration. Fixture tests and dependency check configured; live upstream search and audio playback not verified. No permanent service deployed.

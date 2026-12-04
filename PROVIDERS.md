@@ -22,3 +22,5 @@ Apple iTunes Search: text catalog identity and store links only, not playable. M
 Internet Archive: now also keyless on-demand item search. Items are not playable until original audio file and declared license checks succeed. Jamendo: optional noncommercial web adapter with user client ID, documented stream field only, conservative accepted CC licenses, no download feature. Rights claims are not independently verified.
 
 Android Openverse: open music search with conservative license and HTTPS checks; actual availability subject to original host. Local Android music: user-selected content URI, no mandatory account or API key.
+
+yt music API: optional unofficial metadata search via private Python service, song IDs only, official embeds. Use where permitted. No mandatory Google Data API key, no guarantee of playability.
